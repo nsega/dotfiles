@@ -5,6 +5,7 @@ Personal configuration files for macOS (Apple Silicon), optimized for DevOps and
 ## Contents
 
 - **`.zshrc`** - Zsh shell configuration with Oh My Zsh framework
+- **`zsh/zshenv`** - Linked to `~/.zshenv`, which every zsh reads (scripts too). Lean 4's toolchain (`lean`, `lake`, `elan`) comes from [elan](https://github.com/leanprover/elan), and this file puts `~/.elan/bin` on PATH when it exists
 - **`.tmux.conf`** - Tmux terminal multiplexer configuration (being replaced by herdr)
 - **`ghostty/config`** - Ghostty terminal emulator configuration (tmux alternative)
 - **`herdr/config.toml`** - Herdr agent multiplexer configuration (tmux replacement for Claude Code workflows)
@@ -246,7 +247,7 @@ mv ~/.tmux.conf ~/.tmux.conf.backup
 make            # link zsh, tmux, ghostty and herdr (default)
 
 # Or link configs individually:
-make zsh        # .zshrc
+make zsh        # .zshrc and zsh/zshenv (stops if a real ~/.zshenv exists)
 make tmux       # .tmux.conf
 make ghostty    # ghostty/config
 make herdr      # herdr/config.toml
@@ -262,6 +263,7 @@ make help       # show available targets
 Equivalent manual commands, if you prefer:
 ```bash
 ln -s ~/dotfiles/.zshrc ~/.zshrc
+ln -s ~/dotfiles/zsh/zshenv ~/.zshenv
 ln -s ~/dotfiles/.tmux.conf ~/.tmux.conf
 mkdir -p ~/.config/ghostty && ln -sf ~/dotfiles/ghostty/config ~/.config/ghostty/config
 mkdir -p ~/.config/herdr && ln -sf ~/dotfiles/herdr/config.toml ~/.config/herdr/config.toml
@@ -405,6 +407,7 @@ The configuration adds the following to PATH:
 - `$HOME/.pixi/bin` (pixi)
 - `$HOME/.npm-global/bin` (npm global packages)
 - `$HOME/.pyenv/shims/python` (Python)
+- `$HOME/.elan/bin` (Lean 4 via elan; set in `zsh/zshenv`, not `.zshrc`)
 
 ## Customization
 

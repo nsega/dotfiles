@@ -1,7 +1,7 @@
 # Symlink dotfiles into $HOME.
 #
 #   make            # link zsh, tmux, ghostty and herdr (default; not claude)
-#   make zsh        # link only .zshrc
+#   make zsh        # link .zshrc and zsh/zshenv (~/.zshenv)
 #   make tmux       # link only .tmux.conf
 #   make ghostty    # link only ghostty/config
 #   make herdr      # link only herdr/config.toml
@@ -12,6 +12,7 @@
 #
 # Existing regular files are backed up to <name>.backup before linking.
 # The claude target backs up to <name>.backup.YYYYmmddHHMMSS instead.
+# ~/.zshenv is never backed up: make zsh stops if anything else is there.
 
 DOTFILES_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
@@ -23,6 +24,18 @@ define link
 	fi
 	@ln -sfn "$(1)" "$(2)"
 	@echo "link:   $(2) -> $(1)"
+endef
+
+# link_or_refuse <source> <target>: symlink, but stop if anything else
+# (file, directory or foreign symlink) is at <target>
+define link_or_refuse
+	@if [ -L "$(2)" ] && [ "$$(readlink "$(2)")" = "$(1)" ]; then \
+		echo "ok:     $(2) -> $(1)"; \
+	elif [ -e "$(2)" ] || [ -L "$(2)" ]; then \
+		echo "error:  $(2) already exists; merge it into $(1) or move it away, then rerun" >&2; exit 1; \
+	else \
+		ln -s "$(1)" "$(2)" && echo "link:   $(2) -> $(1)"; \
+	fi
 endef
 
 # unlink <target>: remove only if it is a symlink
@@ -71,6 +84,7 @@ NOT_SYMLINK = \
 all: zsh tmux ghostty herdr
 
 zsh:
+	$(call link_or_refuse,$(DOTFILES_DIR)/zsh/zshenv,$(HOME)/.zshenv)
 	$(call link,$(DOTFILES_DIR)/.zshrc,$(HOME)/.zshrc)
 
 tmux:
@@ -117,6 +131,7 @@ claude-settings-diff:
 	rm -rf "$$tmp"; true
 
 unlink:
+	$(call unlink,,$(HOME)/.zshenv)
 	$(call unlink,,$(HOME)/.zshrc)
 	$(call unlink,,$(HOME)/.tmux.conf)
 	$(call unlink,,$(HOME)/.config/ghostty/config)
