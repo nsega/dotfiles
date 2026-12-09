@@ -1,0 +1,10 @@
+# Linked to ~/.zshenv by `make zsh`. zsh reads it in every shell (login,
+# interactive and scripts), so keep it to PATH entries that tools need.
+
+# No duplicates when shells nest (first occurrence wins)
+typeset -U path PATH
+
+# Lean 4: elan installs lean, lake and elan into ~/.elan/bin
+if [[ -d $HOME/.elan/bin ]]; then
+  path=($HOME/.elan/bin $path)
+fi
