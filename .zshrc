@@ -76,6 +76,7 @@ if command -v pixi >/dev/null && [[ ! ~/.zfunc/_pixi -nt ${commands[pixi]} ]]; t
   pixi completion --shell zsh > ~/.zfunc/_pixi
 fi
 
+zstyle ':omz:update' mode disabled
 source $ZSH/oh-my-zsh.sh
 
 # Custom aliases (after oh-my-zsh to override its defaults)
